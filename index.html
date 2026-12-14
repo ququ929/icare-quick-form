@@ -86,10 +86,10 @@
       </div>
 
       <div class="flex items-center gap-1.5 shrink-0">
-        <span id="form-link-badge" class="inline-flex items-center gap-1 text-[11px] sm:text-xs font-medium px-2 sm:px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">
-          <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
-          <span class="hidden sm:inline">尚未串接自動預填</span>
-          <span class="sm:hidden">未串接</span>
+        <span id="form-link-badge" class="inline-flex items-center gap-1 text-[11px] sm:text-xs font-medium px-2 sm:px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+          <span class="hidden sm:inline">已串接自動預填</span>
+          <span class="sm:hidden">已串接</span>
         </span>
         <button id="btn-theme-toggle" type="button" title="切換淺色/深色模式" class="p-2 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 active:scale-95 transition-all" aria-label="切換深淺色主題">
           <i id="icon-theme" data-lucide="moon" class="w-4 h-4"></i>
@@ -205,8 +205,8 @@
               <div class="flex gap-2">
                 <select id="field-unit" required class="flex-1 min-w-0 h-11 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-red-500">
                   <option value="">請選擇所屬單位</option>
-                  <optgroup label="指揮中心">
-                    <option value="救災救護指揮中心">救災救護指揮中心</option>
+                  <optgroup label="指揮科">
+                    <option value="救災救護指揮科">救災救護指揮科</option>
                   </optgroup>
                   <optgroup label="第一大隊">
                     <option value="第一大隊">第一大隊</option>
@@ -280,7 +280,7 @@
             <div class="flex items-center gap-1.5 sm:gap-2">
               <button type="button" data-step-target="field-sys" data-step="-5" class="step-btn w-11 h-11 shrink-0 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 active:scale-95 transition-transform font-bold text-sm">-5</button>
               <button type="button" data-step-target="field-sys" data-step="-1" class="step-btn w-10 h-11 shrink-0 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 active:scale-95 transition-transform font-bold text-base">-</button>
-              <input id="field-sys" type="number" inputmode="numeric" min="60" max="260" step="1" required value="120" class="flex-1 min-w-0 h-11 text-center rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-lg font-bold focus:outline-none focus:ring-2 focus:ring-red-500" />
+              <input id="field-sys" type="number" inputmode="numeric" min="50" max="250" step="1" required value="120" class="flex-1 min-w-0 h-11 text-center rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-lg font-bold focus:outline-none focus:ring-2 focus:ring-red-500" />
               <button type="button" data-step-target="field-sys" data-step="1" class="step-btn w-10 h-11 shrink-0 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 active:scale-95 transition-transform font-bold text-base">+</button>
               <button type="button" data-step-target="field-sys" data-step="5" class="step-btn w-11 h-11 shrink-0 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 active:scale-95 transition-transform font-bold text-sm">+5</button>
             </div>
@@ -304,7 +304,7 @@
             <div class="flex items-center gap-1.5 sm:gap-2">
               <button type="button" data-step-target="field-dia" data-step="-5" class="step-btn w-11 h-11 shrink-0 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 active:scale-95 transition-transform font-bold text-sm">-5</button>
               <button type="button" data-step-target="field-dia" data-step="-1" class="step-btn w-10 h-11 shrink-0 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 active:scale-95 transition-transform font-bold text-base">-</button>
-              <input id="field-dia" type="number" inputmode="numeric" min="40" max="160" step="1" required value="78" class="flex-1 min-w-0 h-11 text-center rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-lg font-bold focus:outline-none focus:ring-2 focus:ring-red-500" />
+              <input id="field-dia" type="number" inputmode="numeric" min="30" max="140" step="1" required value="78" class="flex-1 min-w-0 h-11 text-center rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-lg font-bold focus:outline-none focus:ring-2 focus:ring-red-500" />
               <button type="button" data-step-target="field-dia" data-step="1" class="step-btn w-10 h-11 shrink-0 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 active:scale-95 transition-transform font-bold text-base">+</button>
               <button type="button" data-step-target="field-dia" data-step="5" class="step-btn w-11 h-11 shrink-0 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 active:scale-95 transition-transform font-bold text-sm">+5</button>
             </div>
@@ -328,7 +328,7 @@
             <div class="flex items-center gap-1.5 sm:gap-2">
               <button type="button" data-step-target="field-hr" data-step="-5" class="step-btn w-11 h-11 shrink-0 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 active:scale-95 transition-transform font-bold text-sm">-5</button>
               <button type="button" data-step-target="field-hr" data-step="-1" class="step-btn w-10 h-11 shrink-0 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 active:scale-95 transition-transform font-bold text-base">-</button>
-              <input id="field-hr" type="number" inputmode="numeric" min="35" max="220" step="1" required value="72" class="flex-1 min-w-0 h-11 text-center rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-lg font-bold focus:outline-none focus:ring-2 focus:ring-red-500" />
+              <input id="field-hr" type="number" inputmode="numeric" min="30" max="250" step="1" required value="72" class="flex-1 min-w-0 h-11 text-center rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-lg font-bold focus:outline-none focus:ring-2 focus:ring-red-500" />
               <button type="button" data-step-target="field-hr" data-step="1" class="step-btn w-10 h-11 shrink-0 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 active:scale-95 transition-transform font-bold text-base">+</button>
               <button type="button" data-step-target="field-hr" data-step="5" class="step-btn w-11 h-11 shrink-0 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 active:scale-95 transition-transform font-bold text-sm">+5</button>
             </div>
@@ -351,7 +351,7 @@
             </div>
             <div class="flex items-center gap-2">
               <button type="button" data-step-target="field-spo2" data-step="-1" class="step-btn w-12 h-11 shrink-0 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 active:scale-95 transition-transform font-bold text-base">-1</button>
-              <input id="field-spo2" type="number" inputmode="numeric" min="70" max="100" step="1" required value="98" class="flex-1 min-w-0 h-11 text-center rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-lg font-bold focus:outline-none focus:ring-2 focus:ring-red-500" />
+              <input id="field-spo2" type="number" inputmode="numeric" min="34" max="100" step="1" required value="98" class="flex-1 min-w-0 h-11 text-center rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-lg font-bold focus:outline-none focus:ring-2 focus:ring-red-500" />
               <button type="button" data-step-target="field-spo2" data-step="1" class="step-btn w-12 h-11 shrink-0 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 active:scale-95 transition-transform font-bold text-base">+1</button>
             </div>
             <div class="flex flex-wrap gap-1.5" data-chips-for="field-spo2">
@@ -373,7 +373,7 @@
             <div class="flex items-center gap-1.5 sm:gap-2">
               <button type="button" data-step-target="field-temp" data-step="-0.5" class="step-btn w-12 h-11 shrink-0 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 active:scale-95 transition-transform font-bold text-xs">-0.5</button>
               <button type="button" data-step-target="field-temp" data-step="-0.1" class="step-btn w-11 h-11 shrink-0 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 active:scale-95 transition-transform font-bold text-xs">-0.1</button>
-              <input id="field-temp" type="number" inputmode="decimal" min="34.0" max="42.0" step="0.1" required value="36.5" class="flex-1 min-w-0 h-11 text-center rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-lg font-bold focus:outline-none focus:ring-2 focus:ring-red-500" />
+              <input id="field-temp" type="number" inputmode="decimal" min="34.0" max="46.0" step="0.1" required value="36.5" class="flex-1 min-w-0 h-11 text-center rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-lg font-bold focus:outline-none focus:ring-2 focus:ring-red-500" />
               <button type="button" data-step-target="field-temp" data-step="0.1" class="step-btn w-11 h-11 shrink-0 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 active:scale-95 transition-transform font-bold text-xs">+0.1</button>
               <button type="button" data-step-target="field-temp" data-step="0.5" class="step-btn w-12 h-11 shrink-0 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 active:scale-95 transition-transform font-bold text-xs">+0.5</button>
             </div>
@@ -525,7 +525,7 @@
               複製含設定的分享網址（給手機／同仁用）
             </button>
             <button id="btn-clear-mapping" type="button" class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 active:scale-95 transition-all">
-              清除串接設定
+              恢復內建預設串接
             </button>
           </div>
         </div>
@@ -642,11 +642,26 @@
         }
       }
 
+      const DEFAULT_ENTRY_MAP = {
+        unit: 'entry.888813354',
+        date: 'entry.441779278',
+        time: 'entry.1984269',
+        name: 'entry.1847879678',
+        sys: 'entry.1031371608',
+        dia: 'entry.1970307793',
+        hr: 'entry.1020926128',
+        spo2: 'entry.278914897',
+        temp: 'entry.1504045820',
+        glucose: 'entry.1833780005',
+        symptoms: 'entry.1332719694',
+        supervisor: 'entry.1978797427'
+      };
+
       // State
       let selectedSymptoms = ['無'];
       let historyRecords = lsGet(STORAGE_KEYS.HISTORY, []);
       let savedProfiles = lsGet(STORAGE_KEYS.PROFILES, []);
-      let entryMap = lsGet(STORAGE_KEYS.ENTRY_MAP, {});
+      let entryMap = Object.assign({}, DEFAULT_ENTRY_MAP, lsGet(STORAGE_KEYS.ENTRY_MAP, {}));
       let optionsMap = lsGet(STORAGE_KEYS.OPTIONS_MAP, {});
       let pendingModalAction = null;
 
@@ -1151,11 +1166,11 @@
         }
 
         addSimple('name', data.name);
-        addSimple('sys', data.sys);
-        addSimple('dia', data.dia);
-        addSimple('hr', data.hr);
-        addSimple('spo2', data.spo2);
-        addSimple('temp', data.temp);
+        addSimple('sys', data.sys !== '' ? String(Math.round(parseFloat(data.sys))) : '');
+        addSimple('dia', data.dia !== '' ? String(Math.round(parseFloat(data.dia))) : '');
+        addSimple('hr', data.hr !== '' ? String(Math.round(parseFloat(data.hr))) : '');
+        addSimple('spo2', data.spo2 !== '' ? String(Math.round(parseFloat(data.spo2))) : '');
+        addSimple('temp', data.temp !== '' && !isNaN(parseFloat(data.temp)) ? parseFloat(data.temp).toFixed(1) : data.temp);
         addSimple('glucose', data.glucose);
         addSimple('supervisor', data.supervisor);
 
@@ -1822,14 +1837,14 @@
         });
 
         $('btn-clear-mapping').addEventListener('click', () => {
-          openConfirmModal('清除串接設定', '確定要清除已儲存的 Google 表單欄位對應（entry ID）嗎？', () => {
-            entryMap = {};
+          openConfirmModal('恢復內建預設串接', '確定要將欄位對應恢復為本局 iCare 表單的內建預設值嗎？', () => {
+            entryMap = Object.assign({}, DEFAULT_ENTRY_MAP);
             optionsMap = {};
             lsSet(STORAGE_KEYS.ENTRY_MAP, entryMap);
             lsSet(STORAGE_KEYS.OPTIONS_MAP, optionsMap);
             renderMappingFields();
             updateLinkStatusUI();
-            showToast('已清除串接設定', 'info');
+            showToast('已恢復為內建預設串接設定', 'info');
           });
         });
 
