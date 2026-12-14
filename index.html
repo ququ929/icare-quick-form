@@ -1,0 +1,1898 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#dc2626" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="iCare 填報" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23dc2626'/%3E%3Cpath d='M12 34h10l5-14 8 28 6-14h11' fill='none' stroke='%23ffffff' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <title>南投縣政府消防局 iCare 勤務前健康量測快速填報系統</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'PingFang TC', 'Microsoft JhengHei', 'Noto Sans TC', 'system-ui', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', 'PingFang TC', 'Microsoft JhengHei', 'Noto Sans TC', system-ui, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      padding-bottom: calc(6.5rem + env(safe-area-inset-bottom, 0px));
+    }
+    header {
+      padding-top: env(safe-area-inset-top, 0px);
+    }
+    #bottom-action-bar {
+      padding-bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
+    }
+    #toast-container {
+      top: calc(4.25rem + env(safe-area-inset-top, 0px));
+    }
+    button, select, a, label {
+      touch-action: manipulation;
+    }
+    @media (max-width: 767px) {
+      /* 避免 iOS Safari 點擊小於 16px 的輸入框或下拉選單時自動縮放網頁 */
+      input:not([type="checkbox"]):not([type="file"]),
+      select,
+      textarea {
+        font-size: 16px !important;
+      }
+    }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+    .chip-active {
+      background-color: #dc2626 !important;
+      color: #ffffff !important;
+      border-color: #dc2626 !important;
+    }
+    .dark .chip-active {
+      background-color: #ef4444 !important;
+      color: #ffffff !important;
+      border-color: #ef4444 !important;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200">
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-red-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+          <i data-lucide="heart-pulse" class="w-5 h-5"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-base font-bold tracking-tight truncate">iCare 勤前健康快速填報</h1>
+          <p class="text-xs text-slate-500 dark:text-slate-400 truncate">南投縣政府消防局・自動記憶上次紀錄</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <span id="form-link-badge" class="inline-flex items-center gap-1 text-[11px] sm:text-xs font-medium px-2 sm:px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">
+          <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+          <span class="hidden sm:inline">尚未串接自動預填</span>
+          <span class="sm:hidden">未串接</span>
+        </span>
+        <button id="btn-theme-toggle" type="button" title="切換淺色/深色模式" class="p-2 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 active:scale-95 transition-all" aria-label="切換深淺色主題">
+          <i id="icon-theme" data-lucide="moon" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="max-w-3xl mx-auto px-4">
+      <nav class="flex gap-1 border-t border-slate-100 dark:border-slate-800/80 pt-1.5 pb-1.5" role="tablist">
+        <button type="button" role="tab" aria-selected="true" aria-controls="panel-form" data-tab="form" class="tab-btn flex-1 flex items-center justify-center gap-1.5 py-2 px-2 sm:px-3 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-red-600 text-white shadow-sm">
+          <i data-lucide="clipboard-edit" class="w-4 h-4 shrink-0"></i>
+          <span>快速填報</span>
+        </button>
+        <button type="button" role="tab" aria-selected="false" aria-controls="panel-history" data-tab="history" class="tab-btn flex-1 flex items-center justify-center gap-1.5 py-2 px-2 sm:px-3 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <i data-lucide="history" class="w-4 h-4 shrink-0"></i>
+          <span>歷史紀錄</span>
+          <span id="history-count-badge" class="text-[11px] px-1.5 py-0.5 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200">0</span>
+        </button>
+        <button type="button" role="tab" aria-selected="false" aria-controls="panel-connect" data-tab="connect" class="tab-btn flex-1 flex items-center justify-center gap-1.5 py-2 px-2 sm:px-3 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <i data-lucide="link" class="w-4 h-4 shrink-0"></i>
+          <span>串接原表單</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-3xl mx-auto px-4 pt-4 space-y-4">
+
+    <!-- ==================== TAB 1: 快速填報 ==================== -->
+    <section id="panel-form" role="tabpanel" class="space-y-4">
+
+      <!-- Memory & Live Health Lamp Banner -->
+      <div id="health-status-card" class="rounded-2xl p-4 border transition-all bg-emerald-50 border-emerald-200 dark:bg-emerald-950/40 dark:border-emerald-800/60">
+        <div class="flex items-start justify-between gap-3">
+          <div class="flex items-start gap-3">
+            <div id="health-lamp-dot" class="w-3.5 h-3.5 rounded-full bg-emerald-500 mt-1 shrink-0 ring-4 ring-emerald-500/20"></div>
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span id="health-status-title" class="text-sm font-bold text-emerald-900 dark:text-emerald-200">自我檢視參考：綠燈（數值平穩）</span>
+                <span id="memory-status-pill" class="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full bg-white/80 dark:bg-slate-900/70 text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700">
+                  <i data-lucide="save" class="w-3 h-3"></i>
+                  <span id="memory-status-text">自動記憶開啟中</span>
+                </span>
+              </div>
+              <p id="health-status-desc" class="text-xs text-emerald-800/80 dark:text-emerald-300/80 mt-1">
+                血壓、心率、血氧與體溫皆在一般參考範圍內（僅供自我檢視，實際燈號以本局 iCare 指引為準）。
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Saved Profiles Bar (For shared station devices or quick switch) -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-3.5 shadow-sm">
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <span class="text-xs font-semibold text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
+            <i data-lucide="users" class="w-3.5 h-3.5 text-red-500"></i>
+            人員常用範本（可快速切換姓名與單位）
+          </span>
+          <button id="btn-save-profile" type="button" class="text-xs font-semibold text-red-600 dark:text-red-400 hover:underline flex items-center gap-1 shrink-0 py-0.5">
+            <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
+            儲存目前人員
+          </button>
+        </div>
+        <div id="profiles-container" class="flex flex-wrap gap-1.5">
+          <span class="text-xs text-slate-400 dark:text-slate-500">尚未儲存人員範本，填寫單位與姓名後可按右上角儲存。</span>
+        </div>
+      </div>
+
+      <form id="icare-form" class="space-y-4" novalidate>
+
+        <!-- Card 1: Date & Time -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm space-y-3">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <h2 class="text-sm font-bold flex items-center gap-2">
+              <i data-lucide="clock" class="w-4 h-4 text-red-600 dark:text-red-400"></i>
+              量測日期與時間
+            </h2>
+            <button id="btn-set-now" type="button" class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg bg-red-50 text-red-700 hover:bg-red-100 dark:bg-red-950/60 dark:text-red-300 dark:hover:bg-red-900/60 border border-red-200 dark:border-red-800/70 active:scale-95 transition-all">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+              一鍵套用當下時間
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="min-w-0">
+              <label for="field-date" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">量測日期 <span class="text-red-500">*</span></label>
+              <input id="field-date" type="date" required class="w-full min-w-0 h-11 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-red-500" />
+            </div>
+            <div class="min-w-0">
+              <label for="field-time" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">量測時間 <span class="text-red-500">*</span></label>
+              <input id="field-time" type="time" required class="w-full min-w-0 h-11 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-red-500" />
+            </div>
+          </div>
+
+          <label class="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400 cursor-pointer select-none pt-1">
+            <input id="toggle-auto-now" type="checkbox" checked class="w-4 h-4 rounded text-red-600 focus:ring-red-500 border-slate-300 dark:border-slate-600 shrink-0" />
+            <span>每次開啟網頁時自動帶入當下日期與時間（送出前也可再一鍵更新）</span>
+          </label>
+        </div>
+
+        <!-- Card 2: Basic Info -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm space-y-3">
+          <h2 class="text-sm font-bold flex items-center gap-2">
+            <i data-lucide="badge-check" class="w-4 h-4 text-red-600 dark:text-red-400"></i>
+            基本資料（自動記憶上次填寫）
+          </h2>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="sm:col-span-2">
+              <label for="field-unit" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">所屬單位 <span class="text-red-500">*</span></label>
+              <div class="flex gap-2">
+                <select id="field-unit" required class="flex-1 min-w-0 h-11 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-red-500">
+                  <option value="">請選擇所屬單位</option>
+                  <optgroup label="指揮中心">
+                    <option value="救災救護指揮中心">救災救護指揮中心</option>
+                  </optgroup>
+                  <optgroup label="第一大隊">
+                    <option value="第一大隊">第一大隊</option>
+                    <option value="草屯分隊">草屯分隊</option>
+                    <option value="南投分隊">南投分隊</option>
+                    <option value="中興分隊">中興分隊</option>
+                    <option value="名間分隊">名間分隊</option>
+                    <option value="中寮分隊">中寮分隊</option>
+                    <option value="爽文分隊">爽文分隊</option>
+                    <option value="雙冬分隊">雙冬分隊</option>
+                    <option value="松柏嶺分隊">松柏嶺分隊</option>
+                    <option value="碧興分隊">碧興分隊</option>
+                    <option value="鳳鳴分隊">鳳鳴分隊</option>
+                  </optgroup>
+                  <optgroup label="第二大隊">
+                    <option value="第二大隊">第二大隊</option>
+                    <option value="埔里分隊">埔里分隊</option>
+                    <option value="國姓分隊">國姓分隊</option>
+                    <option value="魚池分隊">魚池分隊</option>
+                    <option value="日月潭分隊">日月潭分隊</option>
+                    <option value="仁愛分隊">仁愛分隊</option>
+                    <option value="中心碑分隊">中心碑分隊</option>
+                  </optgroup>
+                  <optgroup label="第三大隊">
+                    <option value="第三大隊">第三大隊</option>
+                    <option value="竹山分隊">竹山分隊</option>
+                    <option value="鹿谷分隊">鹿谷分隊</option>
+                    <option value="集集分隊">集集分隊</option>
+                    <option value="水里分隊">水里分隊</option>
+                    <option value="信義分隊">信義分隊</option>
+                    <option value="玉山分隊">玉山分隊</option>
+                  </optgroup>
+                  <optgroup label="其他">
+                    <option value="__custom__">手動輸入其他單位名稱…</option>
+                  </optgroup>
+                </select>
+              </div>
+              <input id="field-unit-custom" type="text" placeholder="請輸入與原 Google 表單完全一致的單位名稱" class="hidden mt-2 w-full h-11 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-red-500" />
+            </div>
+
+            <div>
+              <label for="field-name" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">姓名 <span class="text-red-500">*</span></label>
+              <input id="field-name" type="text" autocomplete="name" required placeholder="請輸入姓名" class="w-full h-11 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-red-500" />
+            </div>
+
+            <div>
+              <label for="field-supervisor" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">值班主管（或代理人）<span class="text-red-500">*</span></label>
+              <input id="field-supervisor" type="text" required placeholder="填寫姓名即可，不用填寫職稱" class="w-full h-11 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-red-500" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 3: Vital Signs -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm space-y-5">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-sm font-bold flex items-center gap-2">
+              <i data-lucide="activity" class="w-4 h-4 text-red-600 dark:text-red-400"></i>
+              生理量測數值（快速點選或微調）
+            </h2>
+            <button id="btn-reset-normal" type="button" class="text-xs font-medium text-slate-500 hover:text-red-600 dark:text-slate-400 dark:hover:text-red-400 transition-colors shrink-0">
+              套用常見參考值
+            </button>
+          </div>
+
+          <!-- Systolic BP -->
+          <div class="space-y-2 pb-3 border-b border-slate-100 dark:border-slate-800">
+            <div class="flex items-center justify-between">
+              <label for="field-sys" class="text-xs font-semibold text-slate-700 dark:text-slate-200">血壓 - 收縮壓 (mmHg) <span class="text-red-500">*</span></label>
+              <span id="badge-sys" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300">正常</span>
+            </div>
+            <div class="flex items-center gap-1.5 sm:gap-2">
+              <button type="button" data-step-target="field-sys" data-step="-5" class="step-btn w-11 h-11 shrink-0 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 active:scale-95 transition-transform font-bold text-sm">-5</button>
+              <button type="button" data-step-target="field-sys" data-step="-1" class="step-btn w-10 h-11 shrink-0 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 active:scale-95 transition-transform font-bold text-base">-</button>
+              <input id="field-sys" type="number" inputmode="numeric" min="60" max="260" step="1" required value="120" class="flex-1 min-w-0 h-11 text-center rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-lg font-bold focus:outline-none focus:ring-2 focus:ring-red-500" />
+              <button type="button" data-step-target="field-sys" data-step="1" class="step-btn w-10 h-11 shrink-0 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 active:scale-95 transition-transform font-bold text-base">+</button>
+              <button type="button" data-step-target="field-sys" data-step="5" class="step-btn w-11 h-11 shrink-0 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 active:scale-95 transition-transform font-bold text-sm">+5</button>
+            </div>
+            <div class="flex flex-wrap gap-1.5" data-chips-for="field-sys">
+              <button type="button" data-chip-val="105" class="quick-chip px-3 py-1.5 min-h-[34px] rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:border-red-400 active:scale-95 transition-all">105</button>
+              <button type="button" data-chip-val="110" class="quick-chip px-3 py-1.5 min-h-[34px] rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:border-red-400 active:scale-95 transition-all">110</button>
+              <button type="button" data-chip-val="115" class="quick-chip px-3 py-1.5 min-h-[34px] rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:border-red-400 active:scale-95 transition-all">115</button>
+              <button type="button" data-chip-val="120" class="quick-chip px-3 py-1.5 min-h-[34px] rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:border-red-400 active:scale-95 transition-all">120</button>
+              <button type="button" data-chip-val="125" class="quick-chip px-3 py-1.5 min-h-[34px] rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:border-red-400 active:scale-95 transition-all">125</button>
+              <button type="button" data-chip-val="130" class="quick-chip px-3 py-1.5 min-h-[34px] rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:border-red-400 active:scale-95 transition-all">130</button>
+              <button type="button" data-chip-val="135" class="quick-chip px-3 py-1.5 min-h-[34px] rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:border-red-400 active:scale-95 transition-all">135</button>
+            </div>
+          </div>
+
+          <!-- Diastolic BP -->
+          <div class="space-y-2 pb-3 border-b border-slate-100 dark:border-slate-800">
+            <div class="flex items-center justify-between">
+              <label for="field-dia" class="text-xs font-semibold text-slate-700 dark:text-slate-200">血壓 - 舒張壓 (mmHg) <span class="text-red-500">*</span></label>
+              <span id="badge-dia" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300">正常</span>
+            </div>
+            <div class="flex items-center gap-1.5 sm:gap-2">
+              <button type="button" data-step-target="field-dia" data-step="-5" class="step-btn w-11 h-11 shrink-0 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 active:scale-95 transition-transform font-bold text-sm">-5</button>
+              <button type="button" data-step-target="field-dia" data-step="-1" class="step-btn w-10 h-11 shrink-0 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 active:scale-95 transition-transform font-bold text-base">-</button>
+              <input id="field-dia" type="number" inputmode="numeric" min="40" max="160" step="1" required value="78" class="flex-1 min-w-0 h-11 text-center rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-lg font-bold focus:outline-none focus:ring-2 focus:ring-red-500" />
+              <button type="button" data-step-target="field-dia" data-step="1" class="step-btn w-10 h-11 shrink-0 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 active:scale-95 transition-transform font-bold text-base">+</button>
+              <button type="button" data-step-target="field-dia" data-step="5" class="step-btn w-11 h-11 shrink-0 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 active:scale-95 transition-transform font-bold text-sm">+5</button>
+            </div>
+            <div class="flex flex-wrap gap-1.5" data-chips-for="field-dia">
+              <button type="button" data-chip-val="65" class="quick-chip px-3 py-1.5 min-h-[34px] rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:border-red-400 active:scale-95 transition-all">65</button>
+              <button type="button" data-chip-val="70" class="quick-chip px-3 py-1.5 min-h-[34px] rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:border-red-400 active:scale-95 transition-all">70</button>
+              <button type="button" data-chip-val="75" class="quick-chip px-3 py-1.5 min-h-[34px] rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:border-red-400 active:scale-95 transition-all">75</button>
+              <button type="button" data-chip-val="78" class="quick-chip px-3 py-1.5 min-h-[34px] rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:border-red-400 active:scale-95 transition-all">78</button>
+              <button type="button" data-chip-val="80" class="quick-chip px-3 py-1.5 min-h-[34px] rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:border-red-400 active:scale-95 transition-all">80</button>
+              <button type="button" data-chip-val="85" class="quick-chip px-3 py-1.5 min-h-[34px] rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:border-red-400 active:scale-95 transition-all">85</button>
+              <button type="button" data-chip-val="90" class="quick-chip px-3 py-1.5 min-h-[34px] rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:border-red-400 active:scale-95 transition-all">90</button>
+            </div>
+          </div>
+
+          <!-- Heart Rate -->
+          <div class="space-y-2 pb-3 border-b border-slate-100 dark:border-slate-800">
+            <div class="flex items-center justify-between">
+              <label for="field-hr" class="text-xs font-semibold text-slate-700 dark:text-slate-200">心率 (bpm) <span class="text-red-500">*</span></label>
+              <span id="badge-hr" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300">正常</span>
+            </div>
+            <div class="flex items-center gap-1.5 sm:gap-2">
+              <button type="button" data-step-target="field-hr" data-step="-5" class="step-btn w-11 h-11 shrink-0 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 active:scale-95 transition-transform font-bold text-sm">-5</button>
+              <button type="button" data-step-target="field-hr" data-step="-1" class="step-btn w-10 h-11 shrink-0 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 active:scale-95 transition-transform font-bold text-base">-</button>
+              <input id="field-hr" type="number" inputmode="numeric" min="35" max="220" step="1" required value="72" class="flex-1 min-w-0 h-11 text-center rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-lg font-bold focus:outline-none focus:ring-2 focus:ring-red-500" />
+              <button type="button" data-step-target="field-hr" data-step="1" class="step-btn w-10 h-11 shrink-0 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 active:scale-95 transition-transform font-bold text-base">+</button>
+              <button type="button" data-step-target="field-hr" data-step="5" class="step-btn w-11 h-11 shrink-0 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 active:scale-95 transition-transform font-bold text-sm">+5</button>
+            </div>
+            <div class="flex flex-wrap gap-1.5" data-chips-for="field-hr">
+              <button type="button" data-chip-val="60" class="quick-chip px-3 py-1.5 min-h-[34px] rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:border-red-400 active:scale-95 transition-all">60</button>
+              <button type="button" data-chip-val="68" class="quick-chip px-3 py-1.5 min-h-[34px] rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:border-red-400 active:scale-95 transition-all">68</button>
+              <button type="button" data-chip-val="72" class="quick-chip px-3 py-1.5 min-h-[34px] rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:border-red-400 active:scale-95 transition-all">72</button>
+              <button type="button" data-chip-val="76" class="quick-chip px-3 py-1.5 min-h-[34px] rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:border-red-400 active:scale-95 transition-all">76</button>
+              <button type="button" data-chip-val="80" class="quick-chip px-3 py-1.5 min-h-[34px] rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:border-red-400 active:scale-95 transition-all">80</button>
+              <button type="button" data-chip-val="85" class="quick-chip px-3 py-1.5 min-h-[34px] rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:border-red-400 active:scale-95 transition-all">85</button>
+              <button type="button" data-chip-val="90" class="quick-chip px-3 py-1.5 min-h-[34px] rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:border-red-400 active:scale-95 transition-all">90</button>
+            </div>
+          </div>
+
+          <!-- SpO2 -->
+          <div class="space-y-2 pb-3 border-b border-slate-100 dark:border-slate-800">
+            <div class="flex items-center justify-between">
+              <label for="field-spo2" class="text-xs font-semibold text-slate-700 dark:text-slate-200">血氧濃度 (SpO2%) <span class="text-red-500">*</span></label>
+              <span id="badge-spo2" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300">正常</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" data-step-target="field-spo2" data-step="-1" class="step-btn w-12 h-11 shrink-0 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 active:scale-95 transition-transform font-bold text-base">-1</button>
+              <input id="field-spo2" type="number" inputmode="numeric" min="70" max="100" step="1" required value="98" class="flex-1 min-w-0 h-11 text-center rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-lg font-bold focus:outline-none focus:ring-2 focus:ring-red-500" />
+              <button type="button" data-step-target="field-spo2" data-step="1" class="step-btn w-12 h-11 shrink-0 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 active:scale-95 transition-transform font-bold text-base">+1</button>
+            </div>
+            <div class="flex flex-wrap gap-1.5" data-chips-for="field-spo2">
+              <button type="button" data-chip-val="95" class="quick-chip px-3 py-1.5 min-h-[34px] rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:border-red-400 active:scale-95 transition-all">95%</button>
+              <button type="button" data-chip-val="96" class="quick-chip px-3 py-1.5 min-h-[34px] rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:border-red-400 active:scale-95 transition-all">96%</button>
+              <button type="button" data-chip-val="97" class="quick-chip px-3 py-1.5 min-h-[34px] rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:border-red-400 active:scale-95 transition-all">97%</button>
+              <button type="button" data-chip-val="98" class="quick-chip px-3 py-1.5 min-h-[34px] rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:border-red-400 active:scale-95 transition-all">98%</button>
+              <button type="button" data-chip-val="99" class="quick-chip px-3 py-1.5 min-h-[34px] rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:border-red-400 active:scale-95 transition-all">99%</button>
+              <button type="button" data-chip-val="100" class="quick-chip px-3 py-1.5 min-h-[34px] rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:border-red-400 active:scale-95 transition-all">100%</button>
+            </div>
+          </div>
+
+          <!-- Body Temperature -->
+          <div class="space-y-2 pb-3 border-b border-slate-100 dark:border-slate-800">
+            <div class="flex items-center justify-between">
+              <label for="field-temp" class="text-xs font-semibold text-slate-700 dark:text-slate-200">體溫 (°C) <span class="text-red-500">*</span></label>
+              <span id="badge-temp" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300">正常</span>
+            </div>
+            <div class="flex items-center gap-1.5 sm:gap-2">
+              <button type="button" data-step-target="field-temp" data-step="-0.5" class="step-btn w-12 h-11 shrink-0 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 active:scale-95 transition-transform font-bold text-xs">-0.5</button>
+              <button type="button" data-step-target="field-temp" data-step="-0.1" class="step-btn w-11 h-11 shrink-0 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 active:scale-95 transition-transform font-bold text-xs">-0.1</button>
+              <input id="field-temp" type="number" inputmode="decimal" min="34.0" max="42.0" step="0.1" required value="36.5" class="flex-1 min-w-0 h-11 text-center rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-lg font-bold focus:outline-none focus:ring-2 focus:ring-red-500" />
+              <button type="button" data-step-target="field-temp" data-step="0.1" class="step-btn w-11 h-11 shrink-0 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 active:scale-95 transition-transform font-bold text-xs">+0.1</button>
+              <button type="button" data-step-target="field-temp" data-step="0.5" class="step-btn w-12 h-11 shrink-0 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 active:scale-95 transition-transform font-bold text-xs">+0.5</button>
+            </div>
+            <div class="flex flex-wrap gap-1.5" data-chips-for="field-temp">
+              <button type="button" data-chip-val="36.2" class="quick-chip px-3 py-1.5 min-h-[34px] rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:border-red-400 active:scale-95 transition-all">36.2</button>
+              <button type="button" data-chip-val="36.4" class="quick-chip px-3 py-1.5 min-h-[34px] rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:border-red-400 active:scale-95 transition-all">36.4</button>
+              <button type="button" data-chip-val="36.5" class="quick-chip px-3 py-1.5 min-h-[34px] rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:border-red-400 active:scale-95 transition-all">36.5</button>
+              <button type="button" data-chip-val="36.6" class="quick-chip px-3 py-1.5 min-h-[34px] rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:border-red-400 active:scale-95 transition-all">36.6</button>
+              <button type="button" data-chip-val="36.8" class="quick-chip px-3 py-1.5 min-h-[34px] rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:border-red-400 active:scale-95 transition-all">36.8</button>
+              <button type="button" data-chip-val="37.0" class="quick-chip px-3 py-1.5 min-h-[34px] rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:border-red-400 active:scale-95 transition-all">37.0</button>
+            </div>
+          </div>
+
+          <!-- Blood Glucose (Optional) -->
+          <div class="space-y-1.5">
+            <label for="field-glucose" class="block text-xs font-semibold text-slate-700 dark:text-slate-200">
+              血糖值（必要時量測）(mg/dL) <span class="text-slate-400 font-normal">選填</span>
+            </label>
+            <input id="field-glucose" type="number" inputmode="numeric" min="20" max="600" placeholder="未量測可留空" class="w-full h-11 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-red-500" />
+          </div>
+        </div>
+
+        <!-- Card 4: Symptoms -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-sm font-bold flex items-center gap-2">
+              <i data-lucide="stethoscope" class="w-4 h-4 text-red-600 dark:text-red-400"></i>
+              自覺不適症狀 <span class="text-red-500">*</span>
+            </h2>
+            <span class="text-[11px] text-slate-400 dark:text-slate-500">無不適請保持「無」</span>
+          </div>
+
+          <div class="flex flex-wrap gap-2" id="symptom-chips">
+            <button type="button" data-symptom="無" class="symptom-btn px-3.5 py-2 rounded-xl text-xs font-bold border active:scale-95 transition-all bg-emerald-600 text-white border-emerald-600">無</button>
+            <button type="button" data-symptom="頭暈" class="symptom-btn px-3 py-2 rounded-xl text-xs font-medium border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:border-amber-400 active:scale-95 transition-all">頭暈</button>
+            <button type="button" data-symptom="頭痛" class="symptom-btn px-3 py-2 rounded-xl text-xs font-medium border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:border-amber-400 active:scale-95 transition-all">頭痛</button>
+            <button type="button" data-symptom="胸悶" class="symptom-btn px-3 py-2 rounded-xl text-xs font-medium border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:border-amber-400 active:scale-95 transition-all">胸悶</button>
+            <button type="button" data-symptom="胸痛" class="symptom-btn px-3 py-2 rounded-xl text-xs font-medium border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:border-amber-400 active:scale-95 transition-all">胸痛</button>
+            <button type="button" data-symptom="心悸" class="symptom-btn px-3 py-2 rounded-xl text-xs font-medium border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:border-amber-400 active:scale-95 transition-all">心悸</button>
+            <button type="button" data-symptom="呼吸困難" class="symptom-btn px-3 py-2 rounded-xl text-xs font-medium border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:border-amber-400 active:scale-95 transition-all">呼吸困難</button>
+            <button type="button" data-symptom="異常疲倦" class="symptom-btn px-3 py-2 rounded-xl text-xs font-medium border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:border-amber-400 active:scale-95 transition-all">異常疲倦</button>
+          </div>
+
+          <div>
+            <label for="field-symptom-other" class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">其他不適症狀補充（可留空，或點選上方標籤自動組合）</label>
+            <input id="field-symptom-other" type="text" placeholder="若有其他症狀請填寫於此" class="w-full h-11 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-red-500" />
+          </div>
+        </div>
+
+      </form>
+    </section>
+
+    <!-- ==================== TAB 2: 歷史紀錄 ==================== -->
+    <section id="panel-history" role="tabpanel" class="hidden space-y-4">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-sm font-bold flex items-center gap-2">
+            <i data-lucide="calendar-clock" class="w-4 h-4 text-red-600 dark:text-red-400"></i>
+            本機填報紀錄
+          </h2>
+          <div class="flex items-center gap-2">
+            <button id="btn-export-csv" type="button" class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-95 transition-all">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i>
+              匯出 CSV
+            </button>
+            <button id="btn-clear-history" type="button" class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/40 hover:bg-red-100 dark:hover:bg-red-900/50 active:scale-95 transition-all">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              清空紀錄
+            </button>
+          </div>
+        </div>
+
+        <div class="relative">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+          <input id="history-search" type="text" placeholder="搜尋姓名、單位、日期或症狀…" class="w-full h-11 pl-9 pr-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-red-500" />
+        </div>
+
+        <div id="history-list" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: 串接原表單 ==================== -->
+    <section id="panel-connect" role="tabpanel" class="hidden space-y-4">
+
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm space-y-3">
+        <div class="flex items-start gap-3">
+          <div class="w-9 h-9 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
+            <i data-lucide="zap" class="w-5 h-5"></i>
+          </div>
+          <div class="space-y-1">
+            <h2 class="text-sm font-bold">一次設定，永久「一鍵預填原 Google 表單」</h2>
+            <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+              因原 Google 表單需登入帳號才能讀取欄位代碼（<code class="px-1 py-0.5 rounded bg-slate-100 dark:bg-slate-800">entry.XXXXXXX</code>），只需照以下任一方式設定一次，之後按「儲存並開啟預填 Google 表單」就會自動把所有欄位填好，您只需勾選記錄電子郵件並按「提交」即可。
+            </p>
+          </div>
+        </div>
+
+        <!-- Method A: Zero-F12 HTML Save & Import (Easiest!) -->
+        <div class="rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/60 p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <span class="text-xs font-bold text-emerald-900 dark:text-emerald-200">方式一（最簡單・免開 F12）：存下原表單網頁直接匯入</span>
+            <a href="https://docs.google.com/forms/d/e/1FAIpQLSeEilESroy44tbNOw41MT8m6WhWgVEjMQbK4fYiSOahMYinSA/viewform" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline inline-flex items-center gap-1">
+              開啟原表單
+              <i data-lucide="external-link" class="w-3 h-3"></i>
+            </a>
+          </div>
+          <ol class="text-xs text-slate-700 dark:text-slate-300 list-decimal list-inside space-y-1">
+            <li>在已登入的原 Google 表單分頁按 <kbd class="px-1.5 py-0.5 rounded bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 font-mono text-[11px]">Ctrl + S</kbd> 將網頁存成 <code class="px-1 rounded bg-white/80 dark:bg-slate-900">.html</code> 檔。</li>
+            <li>點擊下方按鈕選擇剛剛存的 <code class="px-1 rounded bg-white/80 dark:bg-slate-900">.html</code> 檔，系統會在本機自動解析所有欄位代碼與下拉選單！</li>
+          </ol>
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="input-html-file" type="file" accept=".html,.htm,.txt" class="hidden" />
+            <button id="btn-upload-html" type="button" class="inline-flex items-center gap-1.5 text-xs font-bold px-3.5 py-2 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 active:scale-95 transition-all shadow-sm">
+              <i data-lucide="file-up" class="w-3.5 h-3.5"></i>
+              選擇已存的 Google 表單 HTML 檔
+            </button>
+            <span class="text-[11px] text-slate-500 dark:text-slate-400">完全在本機解析，不上傳任何資料</span>
+          </div>
+        </div>
+
+        <!-- Method B: Ctrl+U / F12 Console Extractor -->
+        <div class="rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 p-3.5 space-y-2.5">
+          <span class="block text-xs font-bold text-slate-800 dark:text-slate-100">方式二：複製網頁原始碼（Ctrl+U）或使用 F12 Console 擷取</span>
+          <ol class="text-xs text-slate-600 dark:text-slate-300 list-decimal list-inside space-y-1">
+            <li><strong>最穩（Ctrl+U）：</strong>在原表單頁按 <kbd class="px-1.5 py-0.5 rounded bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 font-mono text-[11px]">Ctrl + U</kbd> → <kbd class="px-1.5 py-0.5 rounded bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 font-mono text-[11px]">Ctrl + A</kbd> → <kbd class="px-1.5 py-0.5 rounded bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 font-mono text-[11px]">Ctrl + C</kbd>，直接貼到下方輸入框即可。</li>
+            <li><strong>或用 F12：</strong>在原表單頁按 F12 → Console（若瀏覽器阻擋貼上，請先輸入 <code class="px-1 rounded bg-white dark:bg-slate-900">allow pasting</code> 按 Enter），貼上複製的指令執行後，再將<strong>印出的 JSON 結果</strong>貼到下方（注意：不是貼上指令本身）。</li>
+          </ol>
+          <div class="flex flex-wrap gap-2">
+            <button id="btn-copy-extractor" type="button" class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-lg bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 hover:opacity-90 active:scale-95 transition-all">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+              複製 F12 擷取指令
+            </button>
+          </div>
+        </div>
+
+        <!-- Smart Parser Input (Supports HTML source, JSON from extractor, or Google Form Pre-filled URL) -->
+        <div class="space-y-2">
+          <label for="import-raw-input" class="block text-xs font-semibold text-slate-700 dark:text-slate-200">
+            貼上原表單原始碼（Ctrl+U）、F12 產出的 JSON，或「預先填入的連結」
+          </label>
+          <textarea id="import-raw-input" rows="3" placeholder="可貼上原表單網頁原始碼（含 FB_PUBLIC_LOAD_DATA_）、F12 執行後印出的 JSON 結果，或含 entry.XXXX 的預填網址…" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-red-500"></textarea>
+          <div class="flex flex-wrap gap-2">
+            <button id="btn-parse-import" type="button" class="inline-flex items-center gap-1.5 text-xs font-semibold px-3.5 py-2 rounded-lg bg-red-600 text-white hover:bg-red-700 active:scale-95 transition-all">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+              自動解析並儲存
+            </button>
+            <button id="btn-share-config" type="button" class="inline-flex items-center gap-1.5 text-xs font-semibold px-3.5 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700 active:scale-95 transition-all">
+              <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
+              複製含設定的分享網址（給手機／同仁用）
+            </button>
+            <button id="btn-clear-mapping" type="button" class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 active:scale-95 transition-all">
+              清除串接設定
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Manual Entry ID Mapping Table -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="text-sm font-bold">各欄位 entry ID 對應表（可手動微調）</h3>
+          <button id="btn-save-mapping" type="button" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 active:scale-95 transition-all">
+            儲存對應表
+          </button>
+        </div>
+
+        <div id="mapping-fields-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+
+        <!-- Live Preview URL -->
+        <div class="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2">
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300">目前表單數值組裝之預填連結預覽</label>
+          <div class="flex gap-2">
+            <input id="preview-prefill-url" type="text" readonly class="flex-1 min-w-0 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs font-mono text-slate-600 dark:text-slate-300" />
+            <button id="btn-copy-prefill-url" type="button" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 active:scale-95 transition-all text-xs font-semibold shrink-0">
+              複製
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Fixed Bottom Action Bar (visible on Form tab) -->
+  <div id="bottom-action-bar" class="fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 px-4 pt-3">
+    <div class="max-w-3xl mx-auto flex items-center gap-2">
+      <button id="btn-copy-summary" type="button" title="複製文字摘要（可貼至 LINE 群組）" class="px-3 py-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 active:scale-95 text-xs sm:text-sm font-semibold flex items-center gap-1.5 shrink-0 transition-all" aria-label="複製文字摘要">
+        <i data-lucide="clipboard-copy" class="w-4 h-4"></i>
+        <span class="hidden sm:inline">複製摘要</span>
+      </button>
+      <button id="btn-save-only" type="button" class="px-3 sm:px-3.5 py-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 active:scale-95 text-xs sm:text-sm font-semibold flex items-center gap-1.5 shrink-0 transition-all">
+        <i data-lucide="bookmark-check" class="w-4 h-4 text-emerald-600 dark:text-emerald-400"></i>
+        <span>僅存紀錄</span>
+      </button>
+      <button id="btn-submit-open" type="button" class="flex-1 min-w-0 py-3 px-3 sm:px-4 rounded-xl bg-red-600 hover:bg-red-700 active:scale-[0.98] text-white text-xs sm:text-sm font-bold shadow-sm flex items-center justify-center gap-1.5 sm:gap-2 transition-all">
+        <i data-lucide="send" class="w-4 h-4 shrink-0"></i>
+        <span id="btn-submit-label" class="truncate">儲存並開啟 Google 表單</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- In-page Confirmation Modal -->
+  <div id="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 max-w-sm w-full p-5 shadow-xl space-y-4">
+      <h3 id="modal-title" class="text-base font-bold">確認操作</h3>
+      <p id="modal-message" class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed"></p>
+      <div class="flex justify-end gap-2 pt-1">
+        <button id="modal-cancel" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 active:scale-95 transition-all">取消</button>
+        <button id="modal-confirm" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold bg-red-600 text-white hover:bg-red-700 active:scale-95 transition-all">確定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" aria-live="polite" class="fixed left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col gap-2 w-[90%] max-w-sm"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const FORM_BASE_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSeEilESroy44tbNOw41MT8m6WhWgVEjMQbK4fYiSOahMYinSA/viewform';
+
+      const STORAGE_KEYS = {
+        LAST_RECORD: 'ntfd_icare_last_record_v1',
+        HISTORY: 'ntfd_icare_history_v1',
+        PROFILES: 'ntfd_icare_profiles_v1',
+        ENTRY_MAP: 'ntfd_icare_entry_map_v1',
+        OPTIONS_MAP: 'ntfd_icare_options_map_v1',
+        THEME: 'ntfd_icare_theme_v1',
+        AUTO_NOW: 'ntfd_icare_auto_now_v1'
+      };
+
+      const FIELD_DEFS = [
+        { key: 'unit', label: '所屬單位', keywords: ['單位', '分隊'] },
+        { key: 'date', label: '量測日期', keywords: ['日期'] },
+        { key: 'time', label: '量測時間', keywords: ['時間'] },
+        { key: 'name', label: '姓名', keywords: ['姓名'], exclude: ['主管', '代理'] },
+        { key: 'sys', label: '血壓 - 收縮壓', keywords: ['收縮壓'] },
+        { key: 'dia', label: '血壓 - 舒張壓', keywords: ['舒張壓'] },
+        { key: 'hr', label: '心率 (bpm)', keywords: ['心率', '心跳'] },
+        { key: 'spo2', label: '血氧濃度 (SpO2%)', keywords: ['血氧'] },
+        { key: 'temp', label: '體溫 (°C)', keywords: ['體溫'] },
+        { key: 'glucose', label: '血糖值 (選填)', keywords: ['血糖'] },
+        { key: 'symptoms', label: '自覺不適症狀', keywords: ['症狀', '不適'] },
+        { key: 'supervisor', label: '值班主管(或代理人)', keywords: ['主管', '代理'] }
+      ];
+
+      const CONSOLE_EXTRACTOR_SNIPPET = `(()=>{const d=window.FB_PUBLIC_LOAD_DATA_;if(!d){console.error('找不到表單資料，請確認在表單填寫頁執行');return;}const res=(d[1][1]||[]).filter(q=>q[4]&&q[4][0]).map(q=>({title:q[1],entry:'entry.'+q[4][0][0],type:q[3],options:(q[4][0][1]||[]).map(o=>o[0]).filter(Boolean)}));const out=JSON.stringify(res,null,2);console.log(out);try{copy(out);console.log('✅ 已自動複製到剪貼簿，請回填報系統貼上！');}catch(e){console.log('請手動複製上方 JSON');}})();`;
+
+      // Safe localStorage wrappers
+      function lsGet(key, fallback) {
+        try {
+          const raw = window.localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+
+      function lsSet(key, value) {
+        try {
+          window.localStorage.setItem(key, JSON.stringify(value));
+          return true;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      // State
+      let selectedSymptoms = ['無'];
+      let historyRecords = lsGet(STORAGE_KEYS.HISTORY, []);
+      let savedProfiles = lsGet(STORAGE_KEYS.PROFILES, []);
+      let entryMap = lsGet(STORAGE_KEYS.ENTRY_MAP, {});
+      let optionsMap = lsGet(STORAGE_KEYS.OPTIONS_MAP, {});
+      let pendingModalAction = null;
+
+      // DOM refs
+      const $ = (id) => document.getElementById(id);
+
+      // Toast notification
+      function showToast(message, type) {
+        const container = $('toast-container');
+        const toast = document.createElement('div');
+        const colors = {
+          success: 'bg-emerald-600 text-white',
+          error: 'bg-red-600 text-white',
+          info: 'bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900'
+        };
+        toast.className = `pointer-events-auto px-4 py-2.5 rounded-xl shadow-lg text-xs sm:text-sm font-semibold text-center transition-all duration-200 ${colors[type] || colors.info}`;
+        toast.textContent = message;
+        container.appendChild(toast);
+        setTimeout(() => {
+          toast.style.opacity = '0';
+          toast.style.transform = 'translateY(-6px)';
+          setTimeout(() => toast.remove(), 220);
+        }, 2600);
+      }
+
+      // Clipboard helper with execCommand fallback
+      async function copyText(text, successMsg) {
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+            showToast(successMsg || '已複製到剪貼簿', 'success');
+            return;
+          }
+        } catch (e) {
+          // fallback below
+        }
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast(successMsg || '已複製到剪貼簿', 'success');
+        } catch (err) {
+          showToast('複製失敗，請手動選取複製', 'error');
+        }
+        document.body.removeChild(ta);
+      }
+
+      // Shareable config hash (#cfg=...) helpers so mobile users can import entryMap in 1 tap
+      function encodeBase64Url(str) {
+        const bytes = new TextEncoder().encode(str);
+        let binary = '';
+        bytes.forEach((b) => { binary += String.fromCharCode(b); });
+        return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      }
+
+      function decodeBase64Url(b64) {
+        const padded = b64.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((b64.length + 3) % 4);
+        const binary = atob(padded);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+        return new TextDecoder().decode(bytes);
+      }
+
+      function tryImportConfigFromHash() {
+        const hash = window.location.hash || '';
+        if (!hash.startsWith('#cfg=')) return false;
+        try {
+          const decoded = JSON.parse(decodeBase64Url(hash.slice(5)));
+          const mapSource = decoded && decoded.e ? decoded.e : decoded;
+          if (!mapSource || typeof mapSource !== 'object') return false;
+          let count = 0;
+          FIELD_DEFS.forEach((f) => {
+            const val = mapSource[f.key];
+            if (typeof val === 'string' && /^entry\.\d+$/.test(val.trim())) {
+              entryMap[f.key] = val.trim();
+              count++;
+            }
+          });
+          if (count > 0) {
+            lsSet(STORAGE_KEYS.ENTRY_MAP, entryMap);
+            if (decoded && decoded.o && typeof decoded.o === 'object') {
+              optionsMap = { ...optionsMap, ...decoded.o };
+              lsSet(STORAGE_KEYS.OPTIONS_MAP, optionsMap);
+            }
+            if (window.history && window.history.replaceState) {
+              window.history.replaceState(null, '', window.location.pathname + window.location.search);
+            }
+            return count;
+          }
+        } catch (e) {
+          // ignore malformed hash
+        }
+        return false;
+      }
+
+      // Modal helper
+      function openConfirmModal(title, message, onConfirm) {
+        $('modal-title').textContent = title;
+        $('modal-message').textContent = message;
+        pendingModalAction = onConfirm;
+        $('confirm-modal').classList.remove('hidden');
+        $('modal-confirm').focus();
+      }
+
+      function closeConfirmModal() {
+        $('confirm-modal').classList.add('hidden');
+        pendingModalAction = null;
+      }
+
+      // Date / Time helpers
+      function getCurrentDateTime() {
+        const now = new Date();
+        const pad = (n) => String(n).padStart(2, '0');
+        const dateStr = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+        const timeStr = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
+        return { dateStr, timeStr };
+      }
+
+      function applyCurrentDateTime(silent) {
+        const { dateStr, timeStr } = getCurrentDateTime();
+        $('field-date').value = dateStr;
+        $('field-time').value = timeStr;
+        updatePrefillPreview();
+        if (!silent) {
+          showToast(`已更新為當下時間：${dateStr} ${timeStr}`, 'info');
+        }
+      }
+
+      // Theme management
+      function initTheme() {
+        const saved = lsGet(STORAGE_KEYS.THEME, null);
+        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const isDark = saved ? saved === 'dark' : prefersDark;
+        document.documentElement.classList.toggle('dark', isDark);
+        updateThemeIcon(isDark);
+      }
+
+      function updateThemeIcon(isDark) {
+        const btn = $('btn-theme-toggle');
+        if (btn) {
+          btn.innerHTML = `<i id="icon-theme" data-lucide="${isDark ? 'sun' : 'moon'}" class="w-4 h-4"></i>`;
+          if (window.lucide) window.lucide.createIcons();
+        }
+      }
+
+      function toggleTheme() {
+        const isDark = !document.documentElement.classList.contains('dark');
+        document.documentElement.classList.toggle('dark', isDark);
+        lsSet(STORAGE_KEYS.THEME, isDark ? 'dark' : 'light');
+        updateThemeIcon(isDark);
+      }
+
+      // Unit helpers
+      function getUnitValue() {
+        const sel = $('field-unit').value;
+        if (sel === '__custom__') {
+          return $('field-unit-custom').value.trim();
+        }
+        return sel;
+      }
+
+      function setUnitValue(val) {
+        const select = $('field-unit');
+        const customInput = $('field-unit-custom');
+        if (!val) {
+          select.value = '';
+          customInput.classList.add('hidden');
+          customInput.value = '';
+          return;
+        }
+        const exists = Array.from(select.options).some((opt) => opt.value === val);
+        if (exists) {
+          select.value = val;
+          customInput.classList.add('hidden');
+          customInput.value = '';
+        } else {
+          select.value = '__custom__';
+          customInput.classList.remove('hidden');
+          customInput.value = val;
+        }
+      }
+
+      // Populate dynamic unit options if imported from Google Form
+      function applyImportedOptions() {
+        if (optionsMap.unit && Array.isArray(optionsMap.unit) && optionsMap.unit.length > 0) {
+          const select = $('field-unit');
+          const currentVal = getUnitValue();
+          select.innerHTML = '<option value="">請選擇所屬單位</option>';
+          const grp = document.createElement('optgroup');
+          grp.label = '原 Google 表單選項（已自動同步）';
+          optionsMap.unit.forEach((optText) => {
+            const opt = document.createElement('option');
+            opt.value = optText;
+            opt.textContent = optText;
+            grp.appendChild(opt);
+          });
+          select.appendChild(grp);
+          const customGrp = document.createElement('optgroup');
+          customGrp.label = '其他';
+          const customOpt = document.createElement('option');
+          customOpt.value = '__custom__';
+          customOpt.textContent = '手動輸入其他單位名稱…';
+          customGrp.appendChild(customOpt);
+          select.appendChild(customGrp);
+          if (currentVal) setUnitValue(currentVal);
+        }
+      }
+
+      // Symptoms management
+      function renderSymptomButtons() {
+        document.querySelectorAll('.symptom-btn').forEach((btn) => {
+          const val = btn.dataset.symptom;
+          const active = selectedSymptoms.includes(val);
+          btn.classList.remove(
+            'bg-emerald-600', 'text-white', 'border-emerald-600',
+            'bg-amber-500', 'border-amber-500',
+            'bg-slate-50', 'dark:bg-slate-800', 'border-slate-200', 'dark:border-slate-700', 'font-bold'
+          );
+          if (active) {
+            if (val === '無') {
+              btn.classList.add('bg-emerald-600', 'text-white', 'border-emerald-600', 'font-bold');
+            } else {
+              btn.classList.add('bg-amber-500', 'text-white', 'border-amber-500', 'font-bold');
+            }
+          } else {
+            btn.classList.add('bg-slate-50', 'dark:bg-slate-800', 'border-slate-200', 'dark:border-slate-700');
+          }
+        });
+      }
+
+      function toggleSymptom(val) {
+        if (val === '無') {
+          selectedSymptoms = ['無'];
+          $('field-symptom-other').value = '';
+        } else {
+          selectedSymptoms = selectedSymptoms.filter((s) => s !== '無');
+          if (selectedSymptoms.includes(val)) {
+            selectedSymptoms = selectedSymptoms.filter((s) => s !== val);
+          } else {
+            selectedSymptoms.push(val);
+          }
+          if (selectedSymptoms.length === 0 && !$('field-symptom-other').value.trim()) {
+            selectedSymptoms = ['無'];
+          }
+        }
+        renderSymptomButtons();
+        evaluateHealthStatus();
+        autoSaveLastRecord();
+      }
+
+      function getSymptomText() {
+        const other = $('field-symptom-other').value.trim();
+        const nonNone = selectedSymptoms.filter((s) => s !== '無');
+        const combined = [...nonNone];
+        if (other) combined.push(other);
+        if (combined.length === 0) return '無';
+        return combined.join('、');
+      }
+
+      // Health lamp self-check (general clinical reference only)
+      function evaluateHealthStatus() {
+        const sys = parseFloat($('field-sys').value);
+        const dia = parseFloat($('field-dia').value);
+        const hr = parseFloat($('field-hr').value);
+        const spo2 = parseFloat($('field-spo2').value);
+        const temp = parseFloat($('field-temp').value);
+        const symptomText = getSymptomText();
+
+        let level = 'green'; // green | yellow | red
+        const notes = [];
+
+        function setBadge(id, status, text) {
+          const el = $(id);
+          if (!el) return;
+          el.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full ';
+          if (status === 'red') {
+            el.className += 'bg-red-100 text-red-800 dark:bg-red-900/60 dark:text-red-200';
+          } else if (status === 'yellow') {
+            el.className += 'bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-200';
+          } else {
+            el.className += 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300';
+          }
+          el.textContent = text;
+        }
+
+        // Systolic
+        if (!isNaN(sys)) {
+          if (sys >= 160 || sys < 90) {
+            setBadge('badge-sys', 'red', '偏高/偏低');
+            level = 'red';
+            notes.push(`收縮壓 ${sys}`);
+          } else if (sys >= 140) {
+            setBadge('badge-sys', 'yellow', '注意');
+            if (level !== 'red') level = 'yellow';
+            notes.push(`收縮壓 ${sys}`);
+          } else {
+            setBadge('badge-sys', 'green', '正常');
+          }
+        }
+
+        // Diastolic
+        if (!isNaN(dia)) {
+          if (dia >= 100 || dia < 60) {
+            setBadge('badge-dia', 'red', '偏高/偏低');
+            level = 'red';
+            notes.push(`舒張壓 ${dia}`);
+          } else if (dia >= 90) {
+            setBadge('badge-dia', 'yellow', '注意');
+            if (level !== 'red') level = 'yellow';
+            notes.push(`舒張壓 ${dia}`);
+          } else {
+            setBadge('badge-dia', 'green', '正常');
+          }
+        }
+
+        // Heart Rate
+        if (!isNaN(hr)) {
+          if (hr >= 120 || hr < 50) {
+            setBadge('badge-hr', 'red', '異常');
+            level = 'red';
+            notes.push(`心率 ${hr}`);
+          } else if (hr >= 100 || hr < 55) {
+            setBadge('badge-hr', 'yellow', '注意');
+            if (level !== 'red') level = 'yellow';
+            notes.push(`心率 ${hr}`);
+          } else {
+            setBadge('badge-hr', 'green', '正常');
+          }
+        }
+
+        // SpO2
+        if (!isNaN(spo2)) {
+          if (spo2 < 92) {
+            setBadge('badge-spo2', 'red', '過低');
+            level = 'red';
+            notes.push(`血氧 ${spo2}%`);
+          } else if (spo2 < 95) {
+            setBadge('badge-spo2', 'yellow', '偏低');
+            if (level !== 'red') level = 'yellow';
+            notes.push(`血氧 ${spo2}%`);
+          } else {
+            setBadge('badge-spo2', 'green', '正常');
+          }
+        }
+
+        // Temp
+        if (!isNaN(temp)) {
+          if (temp >= 38.0 || temp < 35.5) {
+            setBadge('badge-temp', 'red', '異常');
+            level = 'red';
+            notes.push(`體溫 ${temp}°C`);
+          } else if (temp >= 37.5) {
+            setBadge('badge-temp', 'yellow', '微燒');
+            if (level !== 'red') level = 'yellow';
+            notes.push(`體溫 ${temp}°C`);
+          } else {
+            setBadge('badge-temp', 'green', '正常');
+          }
+        }
+
+        if (symptomText !== '無') {
+          if (level === 'green') level = 'yellow';
+          notes.push(`自覺症狀：${symptomText}`);
+        }
+
+        const card = $('health-status-card');
+        const dot = $('health-lamp-dot');
+        const title = $('health-status-title');
+        const desc = $('health-status-desc');
+
+        if (level === 'red') {
+          card.className = 'rounded-2xl p-4 border transition-all bg-red-50 border-red-200 dark:bg-red-950/40 dark:border-red-800/70';
+          dot.className = 'w-3.5 h-3.5 rounded-full bg-red-500 mt-1 shrink-0 ring-4 ring-red-500/25';
+          title.className = 'text-sm font-bold text-red-900 dark:text-red-200';
+          title.textContent = '自我檢視參考：紅燈（請立即休息複測並通報主管）';
+          desc.className = 'text-xs text-red-800/90 dark:text-red-300/90 mt-1';
+          desc.textContent = `留意項目：${notes.join('、')}（僅供自我檢視，實際燈號與處置以本局 iCare 指引為準）。`;
+        } else if (level === 'yellow') {
+          card.className = 'rounded-2xl p-4 border transition-all bg-amber-50 border-amber-200 dark:bg-amber-950/40 dark:border-amber-800/70';
+          dot.className = 'w-3.5 h-3.5 rounded-full bg-amber-500 mt-1 shrink-0 ring-4 ring-amber-500/25';
+          title.className = 'text-sm font-bold text-amber-900 dark:text-amber-200';
+          title.textContent = '自我檢視參考：黃燈（建議稍作休息複測並由主管評估）';
+          desc.className = 'text-xs text-amber-800/90 dark:text-amber-300/90 mt-1';
+          desc.textContent = `留意項目：${notes.join('、')}（僅供自我檢視，實際燈號與處置以本局 iCare 指引為準）。`;
+        } else {
+          card.className = 'rounded-2xl p-4 border transition-all bg-emerald-50 border-emerald-200 dark:bg-emerald-950/40 dark:border-emerald-800/60';
+          dot.className = 'w-3.5 h-3.5 rounded-full bg-emerald-500 mt-1 shrink-0 ring-4 ring-emerald-500/20';
+          title.className = 'text-sm font-bold text-emerald-900 dark:text-emerald-200';
+          title.textContent = '自我檢視參考：綠燈（數值平穩）';
+          desc.className = 'text-xs text-emerald-800/80 dark:text-emerald-300/80 mt-1';
+          desc.textContent = '血壓、心率、血氧與體溫皆在一般參考範圍內（僅供自我檢視，實際燈號以本局 iCare 指引為準）。';
+        }
+      }
+
+      // Sync quick chip highlights
+      function syncChipHighlights() {
+        document.querySelectorAll('[data-chips-for]').forEach((group) => {
+          const targetId = group.dataset.chipsFor;
+          const val = $(targetId).value;
+          group.querySelectorAll('.quick-chip').forEach((chip) => {
+            chip.classList.toggle('chip-active', String(chip.dataset.chipVal) === String(val));
+          });
+        });
+      }
+
+      // Gather current form data
+      function readFormData() {
+        return {
+          unit: getUnitValue(),
+          date: $('field-date').value,
+          time: $('field-time').value,
+          name: $('field-name').value.trim(),
+          sys: $('field-sys').value.trim(),
+          dia: $('field-dia').value.trim(),
+          hr: $('field-hr').value.trim(),
+          spo2: $('field-spo2').value.trim(),
+          temp: $('field-temp').value.trim(),
+          glucose: $('field-glucose').value.trim(),
+          symptoms: [...selectedSymptoms],
+          symptomOther: $('field-symptom-other').value.trim(),
+          symptomText: getSymptomText(),
+          supervisor: $('field-supervisor').value.trim()
+        };
+      }
+
+      function populateForm(data, keepCurrentDateTime) {
+        if (!data) return;
+        setUnitValue(data.unit || '');
+        if (!keepCurrentDateTime) {
+          if (data.date) $('field-date').value = data.date;
+          if (data.time) $('field-time').value = data.time;
+        }
+        $('field-name').value = data.name || '';
+        $('field-sys').value = data.sys !== undefined && data.sys !== '' ? data.sys : '120';
+        $('field-dia').value = data.dia !== undefined && data.dia !== '' ? data.dia : '78';
+        $('field-hr').value = data.hr !== undefined && data.hr !== '' ? data.hr : '72';
+        $('field-spo2').value = data.spo2 !== undefined && data.spo2 !== '' ? data.spo2 : '98';
+        $('field-temp').value = data.temp !== undefined && data.temp !== '' ? data.temp : '36.5';
+        $('field-glucose').value = data.glucose || '';
+        selectedSymptoms = Array.isArray(data.symptoms) && data.symptoms.length ? [...data.symptoms] : ['無'];
+        $('field-symptom-other').value = data.symptomOther || '';
+        $('field-supervisor').value = data.supervisor || '';
+
+        renderSymptomButtons();
+        syncChipHighlights();
+        evaluateHealthStatus();
+        updatePrefillPreview();
+      }
+
+      function autoSaveLastRecord() {
+        const data = readFormData();
+        lsSet(STORAGE_KEYS.LAST_RECORD, data);
+        $('memory-status-text').textContent = '已自動記憶最新輸入';
+        updatePrefillPreview();
+      }
+
+      // Match numeric value to imported dropdown option string if needed (e.g., "120" -> "120 mmHg" or "120")
+      function matchImportedOption(fieldKey, rawVal) {
+        if (!rawVal) return '';
+        const opts = optionsMap[fieldKey];
+        if (!Array.isArray(opts) || opts.length === 0) return String(rawVal);
+        const exact = opts.find((o) => String(o).trim() === String(rawVal).trim());
+        if (exact) return exact;
+        const num = parseFloat(rawVal);
+        if (!isNaN(num)) {
+          const byNum = opts.find((o) => parseFloat(String(o).replace(/[^\d.-]/g, '')) === num);
+          if (byNum) return byNum;
+        }
+        return String(rawVal);
+      }
+
+      // Build Google Form pre-filled URL
+      function hasValidMapping() {
+        return Object.values(entryMap).some((v) => typeof v === 'string' && /^entry\.\d+$/.test(v.trim()));
+      }
+
+      function buildPrefillUrl(data) {
+        if (!hasValidMapping()) return FORM_BASE_URL;
+        const params = new URLSearchParams();
+        params.set('usp', 'pp_url');
+
+        const addSimple = (key, val) => {
+          const entryId = (entryMap[key] || '').trim();
+          if (entryId && val !== undefined && val !== '') {
+            params.set(entryId, matchImportedOption(key, val));
+          }
+        };
+
+        addSimple('unit', data.unit);
+        addSimple('date', data.date);
+
+        const timeEntry = (entryMap.time || '').trim();
+        if (timeEntry && data.time && data.time.includes(':')) {
+          const [hh, mm] = data.time.split(':');
+          params.set(`${timeEntry}_hour`, hh);
+          params.set(`${timeEntry}_minute`, mm);
+        }
+
+        addSimple('name', data.name);
+        addSimple('sys', data.sys);
+        addSimple('dia', data.dia);
+        addSimple('hr', data.hr);
+        addSimple('spo2', data.spo2);
+        addSimple('temp', data.temp);
+        addSimple('glucose', data.glucose);
+        addSimple('supervisor', data.supervisor);
+
+        const symEntry = (entryMap.symptoms || '').trim();
+        if (symEntry) {
+          if (data.symptomText === '無') {
+            params.set(symEntry, '無');
+          } else {
+            params.set(symEntry, '__other_option__');
+            params.set(`${symEntry}.other_option_response`, data.symptomText);
+          }
+        }
+
+        return `${FORM_BASE_URL}?${params.toString()}`;
+      }
+
+      function updateLinkStatusUI() {
+        const linked = hasValidMapping();
+        const badge = $('form-link-badge');
+        const submitLabel = $('btn-submit-label');
+        if (linked) {
+          badge.className = 'inline-flex items-center gap-1 text-[11px] sm:text-xs font-medium px-2 sm:px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300';
+          badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span><span class="hidden sm:inline">已串接自動預填</span><span class="sm:hidden">已串接</span>';
+          submitLabel.textContent = '儲存並開啟預填 Google 表單';
+        } else {
+          badge.className = 'inline-flex items-center gap-1 text-[11px] sm:text-xs font-medium px-2 sm:px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300';
+          badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span><span class="hidden sm:inline">尚未串接自動預填</span><span class="sm:hidden">未串接</span>';
+          submitLabel.textContent = '儲存並開啟 Google 表單';
+        }
+        updatePrefillPreview();
+      }
+
+      function updatePrefillPreview() {
+        const previewEl = $('preview-prefill-url');
+        if (!previewEl) return;
+        previewEl.value = buildPrefillUrl(readFormData());
+      }
+
+      // Validate required fields
+      function validateFormData(data) {
+        if (!data.unit) return '請選擇或輸入「所屬單位」';
+        if (!data.date) return '請填寫「量測日期」';
+        if (!data.time) return '請填寫「量測時間」';
+        if (!data.name) return '請填寫「姓名」';
+        if (!data.sys || !data.dia) return '請填寫完整的「血壓（收縮壓／舒張壓）」';
+        if (!data.hr) return '請填寫「心率」';
+        if (!data.spo2) return '請填寫「血氧濃度」';
+        if (!data.temp) return '請填寫「體溫」';
+        if (!data.supervisor) return '請填寫「值班主管（或代理人）」';
+        return null;
+      }
+
+      function saveRecordToHistory(data) {
+        const record = {
+          id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+          createdAt: new Date().toISOString(),
+          ...data
+        };
+        historyRecords.unshift(record);
+        if (historyRecords.length > 200) {
+          historyRecords = historyRecords.slice(0, 200);
+        }
+        lsSet(STORAGE_KEYS.HISTORY, historyRecords);
+        lsSet(STORAGE_KEYS.LAST_RECORD, data);
+        renderHistory();
+        return record;
+      }
+
+      // Format plain text summary for LINE / clipboard
+      function formatSummaryText(data) {
+        const lines = [
+          `【iCare 勤務前健康量測】`,
+          `單位：${data.unit || '未填'}`,
+          `日期時間：${data.date} ${data.time}`,
+          `姓名：${data.name || '未填'}`,
+          `血壓：${data.sys}/${data.dia} mmHg`,
+          `心率：${data.hr} bpm`,
+          `血氧：${data.spo2}%`,
+          `體溫：${data.temp}°C`
+        ];
+        if (data.glucose) lines.push(`血糖：${data.glucose} mg/dL`);
+        lines.push(`自覺不適症狀：${data.symptomText}`);
+        lines.push(`值班主管：${data.supervisor || '未填'}`);
+        return lines.join('\n');
+      }
+
+      // Render Profiles
+      function renderProfiles() {
+        const container = $('profiles-container');
+        container.innerHTML = '';
+        if (!savedProfiles.length) {
+          container.innerHTML = '<span class="text-xs text-slate-400 dark:text-slate-500">尚未儲存人員範本，填寫單位與姓名後可按右上角儲存。</span>';
+          return;
+        }
+        savedProfiles.forEach((p, idx) => {
+          const wrap = document.createElement('div');
+          wrap.className = 'inline-flex items-center rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 overflow-hidden';
+
+          const applyBtn = document.createElement('button');
+          applyBtn.type = 'button';
+          applyBtn.className = 'px-2.5 py-1.5 text-xs font-medium hover:bg-red-50 dark:hover:bg-red-950/50 hover:text-red-600 dark:hover:text-red-300 transition-colors';
+          applyBtn.textContent = `${p.name}（${p.unit}）`;
+          applyBtn.addEventListener('click', () => {
+            setUnitValue(p.unit);
+            $('field-name').value = p.name;
+            if (p.supervisor) $('field-supervisor').value = p.supervisor;
+            autoSaveLastRecord();
+            showToast(`已切換為 ${p.name}`, 'info');
+          });
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'px-2 py-1.5 text-slate-400 hover:text-red-600 border-l border-slate-200 dark:border-slate-700 text-xs';
+          delBtn.title = '刪除此範本';
+          delBtn.setAttribute('aria-label', `刪除 ${p.name} 範本`);
+          delBtn.textContent = '×';
+          delBtn.addEventListener('click', () => {
+            savedProfiles.splice(idx, 1);
+            lsSet(STORAGE_KEYS.PROFILES, savedProfiles);
+            renderProfiles();
+            showToast('已刪除人員範本', 'info');
+          });
+
+          wrap.appendChild(applyBtn);
+          wrap.appendChild(delBtn);
+          container.appendChild(wrap);
+        });
+      }
+
+      // Render History
+      function renderHistory() {
+        $('history-count-badge').textContent = String(historyRecords.length);
+        const list = $('history-list');
+        const q = ($('history-search').value || '').trim().toLowerCase();
+        const filtered = historyRecords.filter((r) => {
+          if (!q) return true;
+          const hay = `${r.unit} ${r.name} ${r.date} ${r.time} ${r.symptomText} ${r.supervisor}`.toLowerCase();
+          return hay.includes(q);
+        });
+
+        list.innerHTML = '';
+        if (!filtered.length) {
+          list.innerHTML = `
+            <div class="text-center py-10 text-slate-400 dark:text-slate-500 space-y-1">
+              <p class="text-sm font-medium">${historyRecords.length ? '找不到符合條件的紀錄' : '尚無填報紀錄'}</p>
+              <p class="text-xs">${historyRecords.length ? '請嘗試其他關鍵字' : '在「快速填報」按下儲存後，紀錄會自動保留在此處'}</p>
+            </div>`;
+          return;
+        }
+
+        filtered.forEach((rec) => {
+          const card = document.createElement('div');
+          card.className = 'rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 p-3.5 space-y-2';
+
+          const top = document.createElement('div');
+          top.className = 'flex items-start justify-between gap-2';
+
+          const info = document.createElement('div');
+          info.innerHTML = `
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-sm font-bold">${escapeHtml(rec.name)}</span>
+              <span class="text-xs px-2 py-0.5 rounded-full bg-slate-200/80 dark:bg-slate-700 text-slate-700 dark:text-slate-200">${escapeHtml(rec.unit)}</span>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${escapeHtml(rec.date)} ${escapeHtml(rec.time)}・主管：${escapeHtml(rec.supervisor)}</p>
+          `;
+
+          const actions = document.createElement('div');
+          actions.className = 'flex items-center gap-1.5 shrink-0';
+
+          const loadBtn = document.createElement('button');
+          loadBtn.type = 'button';
+          loadBtn.className = 'text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 hover:border-red-500 hover:text-red-600 transition-colors';
+          loadBtn.textContent = '帶入數值';
+          loadBtn.addEventListener('click', () => {
+            populateForm(rec, true);
+            applyCurrentDateTime(true);
+            autoSaveLastRecord();
+            switchTab('form');
+            showToast('已帶入該筆數值，並套用當下時間', 'success');
+          });
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'text-xs font-semibold px-2 py-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors';
+          delBtn.textContent = '刪除';
+          delBtn.addEventListener('click', () => {
+            historyRecords = historyRecords.filter((x) => x.id !== rec.id);
+            lsSet(STORAGE_KEYS.HISTORY, historyRecords);
+            renderHistory();
+            showToast('已刪除該筆紀錄', 'info');
+          });
+
+          actions.appendChild(loadBtn);
+          actions.appendChild(delBtn);
+          top.appendChild(info);
+          top.appendChild(actions);
+
+          const metrics = document.createElement('div');
+          metrics.className = 'flex flex-wrap gap-1.5 text-xs';
+          metrics.innerHTML = `
+            <span class="px-2 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">血壓 <strong>${escapeHtml(rec.sys)}/${escapeHtml(rec.dia)}</strong></span>
+            <span class="px-2 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">心率 <strong>${escapeHtml(rec.hr)}</strong></span>
+            <span class="px-2 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">血氧 <strong>${escapeHtml(rec.spo2)}%</strong></span>
+            <span class="px-2 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">體溫 <strong>${escapeHtml(rec.temp)}°C</strong></span>
+            ${rec.glucose ? `<span class="px-2 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">血糖 <strong>${escapeHtml(rec.glucose)}</strong></span>` : ''}
+            <span class="px-2 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">症狀 <strong>${escapeHtml(rec.symptomText)}</strong></span>
+          `;
+
+          card.appendChild(top);
+          card.appendChild(metrics);
+          list.appendChild(card);
+        });
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      // Export CSV
+      function exportHistoryCsv() {
+        if (!historyRecords.length) {
+          showToast('目前沒有可匯出的歷史紀錄', 'error');
+          return;
+        }
+        const headers = ['量測日期', '量測時間', '所屬單位', '姓名', '收縮壓(mmHg)', '舒張壓(mmHg)', '心率(bpm)', '血氧(SpO2%)', '體溫(°C)', '血糖值(mg/dL)', '自覺不適症狀', '值班主管(或代理人)'];
+        const rows = historyRecords.map((r) => [
+          r.date, r.time, r.unit, r.name, r.sys, r.dia, r.hr, r.spo2, r.temp, r.glucose || '', r.symptomText, r.supervisor
+        ].map((v) => `"${String(v || '').replace(/"/g, '""')}"`).join(','));
+        const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\r\n');
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        const { dateStr } = getCurrentDateTime();
+        a.href = url;
+        a.download = `南投消防_iCare健康量測紀錄_${dateStr}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('已匯出 CSV 檔案', 'success');
+      }
+
+      // Render Entry ID Mapping Table
+      function renderMappingFields() {
+        const grid = $('mapping-fields-grid');
+        grid.innerHTML = '';
+        FIELD_DEFS.forEach((f) => {
+          const wrap = document.createElement('div');
+          wrap.className = 'space-y-1';
+          const lbl = document.createElement('label');
+          lbl.setAttribute('for', `map-${f.key}`);
+          lbl.className = 'block text-xs font-semibold text-slate-600 dark:text-slate-300';
+          lbl.textContent = f.label;
+
+          const inp = document.createElement('input');
+          inp.id = `map-${f.key}`;
+          inp.type = 'text';
+          inp.placeholder = '例如 entry.123456789';
+          inp.value = entryMap[f.key] || '';
+          inp.className = 'w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-red-500';
+          inp.addEventListener('input', () => {
+            entryMap[f.key] = inp.value.trim();
+            updatePrefillPreview();
+          });
+
+          wrap.appendChild(lbl);
+          wrap.appendChild(inp);
+          grid.appendChild(wrap);
+        });
+      }
+
+      // Helper: apply parsed question array [{title, entry, options}]
+      function applyParsedQuestions(questions) {
+        let matchedCount = 0;
+        questions.forEach((item) => {
+          const title = String(item.title || '');
+          const entry = String(item.entry || '').trim();
+          if (!/^entry\.\d+$/.test(entry)) return;
+          const match = FIELD_DEFS.find((f) => {
+            const hit = f.keywords.some((kw) => title.includes(kw));
+            const excluded = f.exclude && f.exclude.some((ex) => title.includes(ex));
+            return hit && !excluded;
+          });
+          if (match) {
+            entryMap[match.key] = entry;
+            matchedCount++;
+            if (Array.isArray(item.options) && item.options.length > 0) {
+              optionsMap[match.key] = item.options;
+            }
+          }
+        });
+        if (matchedCount === 0) {
+          showToast('未匹配到任何欄位，請確認檔案或內容為此份 iCare 表單', 'error');
+          return false;
+        }
+        lsSet(STORAGE_KEYS.ENTRY_MAP, entryMap);
+        lsSet(STORAGE_KEYS.OPTIONS_MAP, optionsMap);
+        applyImportedOptions();
+        renderMappingFields();
+        updateLinkStatusUI();
+        showToast(`成功解析並串接 ${matchedCount} 個欄位與下拉選項！`, 'success');
+        return true;
+      }
+
+      // Extract FB_PUBLIC_LOAD_DATA_ array from raw Google Form HTML source
+      function extractFromGoogleFormHtml(rawHtml) {
+        const marker = 'FB_PUBLIC_LOAD_DATA_';
+        const idx = rawHtml.indexOf(marker);
+        if (idx === -1) return null;
+        const eqIdx = rawHtml.indexOf('=', idx);
+        if (eqIdx === -1) return null;
+        const startBracket = rawHtml.indexOf('[', eqIdx);
+        if (startBracket === -1) return null;
+
+        let depth = 0;
+        let inStr = false;
+        let escaped = false;
+        let endBracket = -1;
+        for (let i = startBracket; i < rawHtml.length; i++) {
+          const ch = rawHtml[i];
+          if (inStr) {
+            if (escaped) {
+              escaped = false;
+            } else if (ch === '\\') {
+              escaped = true;
+            } else if (ch === '"') {
+              inStr = false;
+            }
+          } else {
+            if (ch === '"') {
+              inStr = true;
+            } else if (ch === '[') {
+              depth++;
+            } else if (ch === ']') {
+              depth--;
+              if (depth === 0) {
+                endBracket = i;
+                break;
+              }
+            }
+          }
+        }
+        if (endBracket === -1) return null;
+        const jsonStr = rawHtml.slice(startBracket, endBracket + 1);
+        const data = JSON.parse(jsonStr);
+        if (!Array.isArray(data) || !data[1] || !Array.isArray(data[1][1])) return null;
+        return data[1][1]
+          .filter((q) => q && q[4] && q[4][0] && q[4][0][0])
+          .map((q) => ({
+            title: q[1] || '',
+            entry: 'entry.' + q[4][0][0],
+            options: Array.isArray(q[4][0][1]) ? q[4][0][1].map((o) => o && o[0]).filter(Boolean) : []
+          }));
+      }
+
+      // Parse imported HTML source, JSON, or Pre-filled URL
+      function parseImportedConfig(overrideRaw) {
+        const raw = (typeof overrideRaw === 'string' ? overrideRaw : $('import-raw-input').value).trim();
+        if (!raw) {
+          showToast('請先貼上原表單原始碼、JSON 或預填網址', 'error');
+          return;
+        }
+
+        // Guard: detect if user accidentally pasted the F12 extractor script itself
+        if (raw.startsWith('(()=>{') || raw.includes('window.FB_PUBLIC_LOAD_DATA_')) {
+          showToast('您貼上的是擷取指令本身！請改用「Ctrl+S 存成 HTML 檔匯入」更簡單', 'error');
+          return;
+        }
+
+        // Case 1: Raw Google Form HTML containing FB_PUBLIC_LOAD_DATA_
+        if (raw.includes('FB_PUBLIC_LOAD_DATA_')) {
+          try {
+            const questions = extractFromGoogleFormHtml(raw);
+            if (questions && questions.length > 0) {
+              applyParsedQuestions(questions);
+              return;
+            }
+          } catch (e) {
+            // fall through
+          }
+        }
+
+        // Case 2: Google Form pre-filled URL
+        if ((raw.startsWith('http://') || raw.startsWith('https://') || raw.includes('entry.')) && !raw.startsWith('[')) {
+          try {
+            const urlObj = new URL(raw.startsWith('http') ? raw : `https://example.com/?${raw}`);
+            const seenEntries = [];
+            urlObj.searchParams.forEach((_, k) => {
+              const baseKey = k.replace(/_(year|month|day|hour|minute)$/, '').replace(/\.other_option_response$/, '');
+              if (/^entry\.\d+$/.test(baseKey) && !seenEntries.includes(baseKey)) {
+                seenEntries.push(baseKey);
+              }
+            });
+            if (seenEntries.length > 0) {
+              FIELD_DEFS.forEach((f, idx) => {
+                if (seenEntries[idx]) entryMap[f.key] = seenEntries[idx];
+              });
+              lsSet(STORAGE_KEYS.ENTRY_MAP, entryMap);
+              renderMappingFields();
+              updateLinkStatusUI();
+              showToast(`已從網址解析 ${seenEntries.length} 個欄位代碼，請確認對應表順序`, 'success');
+              return;
+            }
+          } catch (e) {
+            // fall through to JSON parse
+          }
+        }
+
+        // Case 3: JSON from F12 extractor
+        try {
+          const parsed = JSON.parse(raw);
+          if (!Array.isArray(parsed)) throw new Error('格式非陣列');
+          applyParsedQuestions(parsed);
+        } catch (err) {
+          showToast('解析失敗：建議在原表單按 Ctrl+S 存成 HTML 檔，再用上方「選擇 HTML 檔」匯入', 'error');
+        }
+      }
+
+      // Tab switching
+      function switchTab(tabName) {
+        ['form', 'history', 'connect'].forEach((t) => {
+          $(`panel-${t}`).classList.toggle('hidden', t !== tabName);
+        });
+        $('bottom-action-bar').classList.toggle('hidden', tabName !== 'form');
+
+        document.querySelectorAll('.tab-btn').forEach((btn) => {
+          const active = btn.dataset.tab === tabName;
+          btn.setAttribute('aria-selected', active ? 'true' : 'false');
+          btn.classList.toggle('bg-red-600', active);
+          btn.classList.toggle('text-white', active);
+          btn.classList.toggle('shadow-sm', active);
+          btn.classList.toggle('text-slate-600', !active);
+          btn.classList.toggle('dark:text-slate-300', !active);
+        });
+      }
+
+      // Bind all events
+      function bindEvents() {
+        $('icare-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+        });
+
+        $('btn-theme-toggle').addEventListener('click', toggleTheme);
+
+        document.querySelectorAll('.tab-btn').forEach((btn) => {
+          btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        $('btn-set-now').addEventListener('click', () => applyCurrentDateTime(false));
+
+        $('toggle-auto-now').addEventListener('change', (e) => {
+          lsSet(STORAGE_KEYS.AUTO_NOW, e.target.checked);
+        });
+
+        $('field-unit').addEventListener('change', (e) => {
+          const isCustom = e.target.value === '__custom__';
+          $('field-unit-custom').classList.toggle('hidden', !isCustom);
+          if (isCustom) $('field-unit-custom').focus();
+          autoSaveLastRecord();
+        });
+
+        ['field-unit-custom', 'field-date', 'field-time', 'field-name', 'field-supervisor', 'field-glucose'].forEach((id) => {
+          $(id).addEventListener('input', autoSaveLastRecord);
+        });
+
+        ['field-sys', 'field-dia', 'field-hr', 'field-spo2', 'field-temp'].forEach((id) => {
+          $(id).addEventListener('input', () => {
+            syncChipHighlights();
+            evaluateHealthStatus();
+            autoSaveLastRecord();
+          });
+        });
+
+        // Stepper buttons
+        document.querySelectorAll('.step-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const target = $(btn.dataset.stepTarget);
+            const delta = parseFloat(btn.dataset.step);
+            const min = parseFloat(target.min);
+            const max = parseFloat(target.max);
+            const current = parseFloat(target.value);
+            const base = isNaN(current) ? 0 : current;
+            let next = base + delta;
+            if (!isNaN(min)) next = Math.max(min, next);
+            if (!isNaN(max)) next = Math.min(max, next);
+            target.value = Math.abs(delta) < 1 ? next.toFixed(1) : String(Math.round(next));
+            syncChipHighlights();
+            evaluateHealthStatus();
+            autoSaveLastRecord();
+          });
+        });
+
+        // Quick chips
+        document.querySelectorAll('.quick-chip').forEach((chip) => {
+          chip.addEventListener('click', () => {
+            const targetId = chip.parentElement.dataset.chipsFor;
+            $(targetId).value = chip.dataset.chipVal;
+            syncChipHighlights();
+            evaluateHealthStatus();
+            autoSaveLastRecord();
+          });
+        });
+
+        // Symptom chips
+        document.querySelectorAll('.symptom-btn').forEach((btn) => {
+          btn.addEventListener('click', () => toggleSymptom(btn.dataset.symptom));
+        });
+
+        $('field-symptom-other').addEventListener('input', (e) => {
+          if (e.target.value.trim()) {
+            selectedSymptoms = selectedSymptoms.filter((s) => s !== '無');
+          } else if (selectedSymptoms.length === 0) {
+            selectedSymptoms = ['無'];
+          }
+          renderSymptomButtons();
+          evaluateHealthStatus();
+          autoSaveLastRecord();
+        });
+
+        // Reset vitals to common normal values
+        $('btn-reset-normal').addEventListener('click', () => {
+          $('field-sys').value = '120';
+          $('field-dia').value = '78';
+          $('field-hr').value = '72';
+          $('field-spo2').value = '98';
+          $('field-temp').value = '36.5';
+          $('field-glucose').value = '';
+          selectedSymptoms = ['無'];
+          $('field-symptom-other').value = '';
+          renderSymptomButtons();
+          syncChipHighlights();
+          evaluateHealthStatus();
+          autoSaveLastRecord();
+          showToast('已套用常見正常參考數值', 'info');
+        });
+
+        // Save Profile
+        $('btn-save-profile').addEventListener('click', () => {
+          const unit = getUnitValue();
+          const name = $('field-name').value.trim();
+          const supervisor = $('field-supervisor').value.trim();
+          if (!unit || !name) {
+            showToast('請先填寫「所屬單位」與「姓名」再儲存範本', 'error');
+            return;
+          }
+          const idx = savedProfiles.findIndex((p) => p.name === name && p.unit === unit);
+          if (idx >= 0) {
+            savedProfiles[idx].supervisor = supervisor;
+          } else {
+            savedProfiles.push({ unit, name, supervisor });
+          }
+          lsSet(STORAGE_KEYS.PROFILES, savedProfiles);
+          renderProfiles();
+          showToast(`已儲存人員範本：${name}`, 'success');
+        });
+
+        // Bottom actions
+        $('btn-copy-summary').addEventListener('click', () => {
+          const data = readFormData();
+          copyText(formatSummaryText(data), '已複製健康量測文字摘要');
+        });
+
+        $('btn-save-only').addEventListener('click', () => {
+          const data = readFormData();
+          const err = validateFormData(data);
+          if (err) {
+            showToast(err, 'error');
+            return;
+          }
+          saveRecordToHistory(data);
+          showToast('已儲存至本機紀錄並記憶此次內容', 'success');
+        });
+
+        $('btn-submit-open').addEventListener('click', () => {
+          const data = readFormData();
+          const err = validateFormData(data);
+          if (err) {
+            showToast(err, 'error');
+            return;
+          }
+          saveRecordToHistory(data);
+          const url = buildPrefillUrl(data);
+          window.open(url, '_blank', 'noopener,noreferrer');
+          if (hasValidMapping()) {
+            showToast('已儲存紀錄並開啟預填 Google 表單！', 'success');
+          } else {
+            showToast('已儲存紀錄並開啟原表單（至「串接原表單」設定即可自動預填）', 'info');
+          }
+        });
+
+        // History actions
+        $('history-search').addEventListener('input', renderHistory);
+        $('btn-export-csv').addEventListener('click', exportHistoryCsv);
+        $('btn-clear-history').addEventListener('click', () => {
+          if (!historyRecords.length) {
+            showToast('歷史紀錄已是空的', 'info');
+            return;
+          }
+          openConfirmModal('清空歷史紀錄', '確定要刪除本機所有歷史填報紀錄嗎？此操作無法復原（不會影響上次記憶的基本資料）。', () => {
+            historyRecords = [];
+            lsSet(STORAGE_KEYS.HISTORY, historyRecords);
+            renderHistory();
+            showToast('已清空所有歷史紀錄', 'info');
+          });
+        });
+
+        // Connect tab actions
+        $('btn-upload-html').addEventListener('click', () => {
+          $('input-html-file').click();
+        });
+
+        $('input-html-file').addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            parseImportedConfig(String(reader.result || ''));
+            e.target.value = '';
+          };
+          reader.onerror = () => {
+            showToast('讀取檔案失敗，請重試', 'error');
+            e.target.value = '';
+          };
+          reader.readAsText(file, 'utf-8');
+        });
+
+        $('btn-copy-extractor').addEventListener('click', () => {
+          copyText(CONSOLE_EXTRACTOR_SNIPPET, '已複製 F12 擷取指令，請至原 Google 表單分頁的 F12 Console 貼上執行');
+        });
+
+        $('btn-parse-import').addEventListener('click', () => parseImportedConfig());
+
+        $('btn-share-config').addEventListener('click', () => {
+          if (!hasValidMapping()) {
+            showToast('請先完成 Google 表單欄位串接，再產生分享網址', 'error');
+            return;
+          }
+          const cleanMap = {};
+          FIELD_DEFS.forEach((f) => {
+            const val = (entryMap[f.key] || '').trim();
+            if (/^entry\.\d+$/.test(val)) cleanMap[f.key] = val;
+          });
+          const payload = { e: cleanMap };
+          if (optionsMap.unit && Array.isArray(optionsMap.unit) && optionsMap.unit.length > 0) {
+            payload.o = { unit: optionsMap.unit };
+          }
+          const base = window.location.origin + window.location.pathname;
+          const shareUrl = `${base}#cfg=${encodeBase64Url(JSON.stringify(payload))}`;
+          copyText(shareUrl, '已複製含串接設定的分享網址，手機開啟即可自動完成串接！');
+        });
+
+        $('btn-save-mapping').addEventListener('click', () => {
+          FIELD_DEFS.forEach((f) => {
+            const el = $(`map-${f.key}`);
+            if (el) entryMap[f.key] = el.value.trim();
+          });
+          lsSet(STORAGE_KEYS.ENTRY_MAP, entryMap);
+          updateLinkStatusUI();
+          showToast('已儲存欄位對應設定', 'success');
+        });
+
+        $('btn-clear-mapping').addEventListener('click', () => {
+          openConfirmModal('清除串接設定', '確定要清除已儲存的 Google 表單欄位對應（entry ID）嗎？', () => {
+            entryMap = {};
+            optionsMap = {};
+            lsSet(STORAGE_KEYS.ENTRY_MAP, entryMap);
+            lsSet(STORAGE_KEYS.OPTIONS_MAP, optionsMap);
+            renderMappingFields();
+            updateLinkStatusUI();
+            showToast('已清除串接設定', 'info');
+          });
+        });
+
+        $('btn-copy-prefill-url').addEventListener('click', () => {
+          copyText($('preview-prefill-url').value, '已複製預填連結');
+        });
+
+        // Modal controls
+        $('modal-cancel').addEventListener('click', closeConfirmModal);
+        $('modal-confirm').addEventListener('click', () => {
+          if (typeof pendingModalAction === 'function') pendingModalAction();
+          closeConfirmModal();
+        });
+        $('confirm-modal').addEventListener('click', (e) => {
+          if (e.target === $('confirm-modal')) closeConfirmModal();
+        });
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && !$('confirm-modal').classList.contains('hidden')) {
+            closeConfirmModal();
+          }
+        });
+      }
+
+      // Init
+      function init() {
+        initTheme();
+        const importedFromHash = tryImportConfigFromHash();
+        applyImportedOptions();
+
+        const autoNow = lsGet(STORAGE_KEYS.AUTO_NOW, true);
+        $('toggle-auto-now').checked = autoNow;
+
+        const last = lsGet(STORAGE_KEYS.LAST_RECORD, null);
+        if (last) {
+          populateForm(last, autoNow);
+          $('memory-status-text').textContent = '已自動帶入上次紀錄';
+        } else {
+          renderSymptomButtons();
+          syncChipHighlights();
+          evaluateHealthStatus();
+        }
+
+        if (autoNow || !last || !last.date || !last.time) {
+          applyCurrentDateTime(true);
+        }
+
+        renderProfiles();
+        renderHistory();
+        renderMappingFields();
+        updateLinkStatusUI();
+        bindEvents();
+
+        if (window.lucide) {
+          window.lucide.createIcons();
+        }
+
+        if (importedFromHash) {
+          showToast(`已透過分享網址自動完成 ${importedFromHash} 個表單欄位串接！`, 'success');
+        }
+      }
+
+      document.addEventListener('DOMContentLoaded', init);
+    })();
+  </script>
+</body>
+</html>
